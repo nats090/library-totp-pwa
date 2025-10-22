@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Library TOTP Authenticator - Secure access codes">
+  <meta name="theme-color" content="#2d5016">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Library TOTP Authenticator</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(180deg, #2d5016 0%, #4a7c2c 100%);
+      min-height: 100vh;
+      padding: 0;
+      margin: 0;
+    }
+
+    .header-section {
+      background: linear-gradient(135deg, #2d5016 0%, #3d6622 100%);
+      padding: 20px;
+      text-align: center;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .header-section h1 {
+      font-size: 22px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .header-section p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .timer-card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px 20px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .timer-number {
+      font-size: 64px;
+      font-weight: bold;
+      color: #2d5016;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .timer-text {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 10px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2d5016 0%, #4a7c2c 100%);
+      transition: width 1s linear;
+    }
+
+    .scan-btn {
+      background: white;
+      border: none;
+      padding: 18px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #333;
+    }
+
+    .code-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .code-role {
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+    }
+
+    .code-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .code-display {
+      font-size: 36px;
+      font-weight: bold;
+      color: #333;
+      letter-spacing: 8px;
+      font-family: 'Courier New', monospace;
+      flex: 1;
+    }
+
+    .copy-btn {
+      background: #2d5016;
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .copy-btn.staff {
+      background: #f59e0b;
+    }
+
+    .footer-info {
+      background: rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+      color: white;
+    }
+
+    .footer-info div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .footer-info div:last-child {
+      margin-bottom: 0;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner {
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .waiting {
+      text-align: center;
+      padding: 40px;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .waiting h2 {
+      margin-bottom: 10px;
+    }
+
+    .waiting p {
+      margin-bottom: 20px;
+    }
+
+    .waiting .logout-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      max-width: 200px;
+    }
+
+    @media (max-width: 768px) {
+      .code-display {
+        font-size: 28px;
+        letter-spacing: 4px;
+      }
+      
+      .timer-number {
+        font-size: 48px;
+      }
+      
+      .header-section h1 {
+        font-size: 18px;
+      }
+      
+      .header-section p {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <div id="waiting" class="waiting" style="display: none;">
+    <h2>⏳ Waiting for Approval</h2>
+    <p>Your account is pending admin approval. Please check back later.</p>
+    <button class="logout-btn" onclick="handleSignOut()">Sign Out</button>
+  </div>
+
+  <div id="app" style="display: none;">
+    <div class="header-section">
+      <h1>🔒 Library Authenticator</h1>
+      <p>Admin Access - All Roles</p>
+    </div>
+
+    <div class="container">
+      <div class="timer-card">
+        <div class="timer-number" id="timeRemaining">30</div>
+        <div class="timer-text">seconds until refresh</div>
+        <div class="timer-bar">
+          <div id="timerFill" class="timer-fill"></div>
+        </div>
+      </div>
+
+      <button class="scan-btn" onclick="alert('QR Scan feature coming soon!')">
+        📷 Scan QR Code
+      </button>
+
+      <div id="codesList"></div>
+
+      <div class="footer-info">
+        <div>✓ Works offline</div>
+        <div>✓ Codes refresh every 30 seconds</div>
+        <div>✓ Secure authentication for library system</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/otpauth@9/dist/otpauth.umd.min.js"></script>
+  <script>
+    const SUPABASE_URL = 'https://bsygexfvkbcnsurlgeiu.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzeWdleGZ2a2JjbnN1cmxnZWl1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI4OTU2ODQsImV4cCI6MjA2ODQ3MTY4NH0.cqCk0KAd2IrcYrwem4h1eaFvtlziu5_x5tiJ0UMZ2J8';
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let secrets = [];
+    let codes = {};
+
+    async function init() {
+      // Check authentication
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        window.location.href = './auth.html';
+        return;
+      }
+
+      // Check approval status
+      const { data: approval } = await supabase
+        .from('approved_totp_users')
+        .select('approved')
+        .eq('user_id', session.user.id)
+        .single();
+
+      if (!approval || !approval.approved) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('waiting').style.display = 'block';
+        return;
+      }
+
+      // Load secrets and start app
+      await loadSecrets();
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      updateCodes();
+      startTimer();
+    }
+
+    async function loadSecrets() {
+      const { data } = await supabase
+        .from('totp_secrets')
+        .select('role, secret');
+      
+      secrets = data || [];
+    }
+
+    function generateCode(secret) {
+      const totp = new OTPAuth.TOTP({
+        secret: secret,
+        digits: 6,
+        period: 30
+      });
+      return totp.generate();
+    }
+
+    function updateCodes() {
+      codes = {};
+      secrets.forEach(s => {
+        codes[s.role] = generateCode(s.secret);
+      });
+      renderCodes();
+    }
+
+    function renderCodes() {
+      const container = document.getElementById('codesList');
+      container.innerHTML = secrets.map((s, idx) => `
+        <div class="code-card">
+          <div class="code-role">${s.role.toUpperCase()}</div>
+          <div class="code-content">
+            <div class="code-display">${codes[s.role]}</div>
+            <button class="copy-btn ${idx === 1 ? 'staff' : ''}" onclick="copyCode('${s.role}', '${codes[s.role]}')">
+              Copy
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyCode(role, code) {
+      navigator.clipboard.writeText(code);
+      event.target.textContent = '✓';
+      setTimeout(() => {
+        event.target.textContent = 'Copy';
+      }, 2000);
+    }
+
+    function startTimer() {
+      setInterval(() => {
+        const now = Math.floor(Date.now() / 1000);
+        const remaining = 30 - (now % 30);
+        
+        document.getElementById('timeRemaining').textContent = remaining;
+        document.getElementById('timerFill').style.width = `${(remaining / 30) * 100}%`;
+
+        if (remaining === 30) {
+          updateCodes();
+        }
+      }, 1000);
+    }
+
+    async function handleSignOut() {
+      await supabase.auth.signOut();
+      window.location.href = './auth.html';
+    }
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    init();
+  </script>
+</body>
+</html>
